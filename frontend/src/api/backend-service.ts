@@ -1,6 +1,6 @@
 import { request } from './client'
 import { moduleMeta } from '@/data/modules'
-import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
+import type { ActionResult, EntryRow, OverviewResult, PageResult, ScheduleBoardResult } from '@/data/types'
 
 export { moduleMeta }
 
@@ -66,5 +66,24 @@ export async function downloadEntries(
 export async function loadOverview(): Promise<OverviewResult> {
   const response = await request('/api/overview')
   if (!response.ok) throw new Error('运营概览读取失败')
+  return await response.json()
+}
+
+export async function fetchScheduleBoard(): Promise<ScheduleBoardResult> {
+  const response = await request('/api/schedule-board')
+  if (!response.ok) throw new Error('经费排课看板读取失败')
+  return await response.json()
+}
+
+export async function writeOffFunding(
+  fundingId: number,
+  commitmentId: number,
+  amount: number,
+  receiptNo: string,
+): Promise<ActionResult> {
+  const response = await request(`/api/funding/${fundingId}/write-off`, {
+    method: 'POST',
+    body: JSON.stringify({ commitment_id: commitmentId, amount, receipt_no: receiptNo }),
+  })
   return await response.json()
 }

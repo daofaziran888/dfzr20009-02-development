@@ -10,6 +10,7 @@ from app.services.artifact import ArtifactService
 from app.services.exhibition import ExhibitionService
 from app.services.review import ReviewService
 from app.services.funding import FundingService
+from app.services.fund_commitment import CommitmentService
 from app.services.training import TrainingService
 from app.services.assessment import AssessmentService
 from app.services.media import MediaService
@@ -30,6 +31,7 @@ SERVICES: dict[str, BaseModuleService] = {
     "exhibition": ExhibitionService(),
     "review": ReviewService(),
     "funding": FundingService(),
+    "fund_commitment": CommitmentService(),
     "training": TrainingService(),
     "assessment": AssessmentService(),
     "media": MediaService(),

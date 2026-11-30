@@ -37,6 +37,8 @@ class TrainingService(BaseModuleService):
                 funding = store.find("funding", funding_id)
                 if funding is None:
                     return None, f"关联经费ID {funding_id} 不存在"
+                if funding.get("status") == "已撤回":
+                    return None, "原拨款已撤回，不得开新班，也不能把该笔拨款当作可用余额"
                 if funding.get("status") != "已确认":
                     return None, f"关联经费 {funding.get('拨款来源', '')} 状态为 {funding.get('status', '')}，须先核销经费"
                 if not funding.get("is_verified"):

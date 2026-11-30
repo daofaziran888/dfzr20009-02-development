@@ -11,11 +11,14 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
-│   ├── src/data/modules.ts              18个业务模块配置
+│   ├── src/views/ScheduleBoard.vue      经费排课看板（用款+档期同屏）
+│   ├── src/views/FundingView.vue        传承经费工作台（凭承诺核销）
+│   ├── src/data/modules.ts              18个通用业务模块配置
 │   ├── src/api/              统一请求封装
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
 │   ├── app/routers/resource.py  通用查询/导出/登记/动作接口
+│   ├── app/routers/board.py     经费排课看板与经费核销接口
 │   ├── app/services/<key>.py    每个模块独立领域逻辑
 │   ├── app/services/base.py     共享服务骨架
 │   └── app/store.py          内存数据仓库与示例数据
@@ -58,6 +61,7 @@ npm run dev
 | 展览排期 | `exhibition` | 展项 | 展览名称、展期起止、参展作品 |
 | 评级申报 | `review` | 申报材料 | 申报级别、技艺类别、推荐单位 |
 | 传承经费 | `funding` | 经费记录 | 拨款来源、金额、用途说明 |
+| 开班用款承诺 | `fund_commitment` | 用款承诺 | 关联拨款/课程、申请金额、已用金额、进场日期 |
 | 培训课程 | `training` | 课程 | 课程名称、授课师傅、学时安排 |
 | 考核评估 | `assessment` | 考核记录 | 考核项目、参评学员、评分结果 |
 | 媒体报道 | `media` | 报道记录 | 媒体名称、报道标题、发布时间 |
@@ -68,6 +72,18 @@ npm run dev
 | 工具养护 | `tool_maintenance` | 养护记录 | 工具名称、养护方式、养护周期 |
 | 成果发布 | `publish` | 发布记录 | 成果类型、发布平台、发布日期 |
 | 社区推广 | `community` | 推广活动 | 活动名称、受众群体、举办日期 |
+
+## 经费排课看板
+
+经费排课看板（`/schedule-board`，后端 `GET /api/schedule-board`）把各班用款与档期放在同一屏：
+上半部是各笔拨款的余额口径，中部是开班用款承诺及确认/释放动作，下半部是各班档期。
+
+- 用款承诺按分核算：`可承诺余额 = 拨款金额 − 已用金额 − 在途预留`，剩余经费不得透支。
+- 同一笔拨款下若剩余额度不足以覆盖新申请，确认承诺会被拒绝。
+- 原拨款已撤回时不得开新班，该笔拨款也不计入可用余额（可承诺余额为 0）。
+- 改期/取消的班执行「释放承诺」，只释放尚未使用的额度；已发生的用款保留在原课程。
+- 传承经费工作台（`/funding`）凭已确认承诺在 `POST /api/funding/{id}/write-off` 办理实际核销；
+  同一拨款内付款回执去重，重复回执只扣一次。
 
 ## 约定
 
